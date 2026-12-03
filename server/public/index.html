@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Motivnavi Cast</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="icon.svg">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><img src="icon.svg" alt=""><span>Motivnavi Cast</span></div>
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="cast">キャスト</button>
+    <button class="tab" data-tab="mirror">ミラーリング</button>
+    <button class="tab" data-tab="settings">設定</button>
+    <button class="tab" data-tab="log">ログ</button>
+  </nav>
+  <div class="net" id="netBadge" title="ネットワーク">—</div>
+</header>
+
+<main>
+  <!-- ============ キャスト ============ -->
+  <section class="page active" id="page-cast">
+    <div class="grid2">
+      <div class="card">
+        <div class="card-head">
+          <h2>キャスト受信</h2>
+          <button class="btn" id="castToggle">—</button>
+        </div>
+        <div class="status-line"><span class="dot" id="castDot"></span><span id="castStatus">—</span></div>
+        <div class="muted small" id="castName"></div>
+        <div class="senders" id="senders"></div>
+        <div class="error" id="castError"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>テレビコード</h2>
+          <button class="btn ghost" id="pairRefresh">更新</button>
+        </div>
+        <div class="code" id="pairCode">—</div>
+        <ol class="howto">
+          <li>スマホの YouTube アプリで［設定］→［テレビで見る］</li>
+          <li>［テレビコードでリンク］にこのコードを入力</li>
+          <li>以降はキャストボタンからこの機器を選べます</li>
+        </ol>
+        <p class="muted small">テザリング中は同じネットワーク上の自動検出が使えない場合があるため、初回はこの方法がおすすめです。コードは約5分ごとに変わります。</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>再生中</h2><span class="pill" id="playerStatus">—</span></div>
+      <div class="np-title" id="npTitle">キャストを待っています</div>
+      <div class="progress"><div class="bar" id="npBar"></div></div>
+      <div class="np-time"><span id="npPos">0:00</span><span id="npDur">0:00</span></div>
+      <div class="controls">
+        <button class="btn round" data-ctl="previous" title="前へ">⏮</button>
+        <button class="btn round big" id="playPause" title="再生/一時停止">⏯</button>
+        <button class="btn round" data-ctl="stop" title="停止">⏹</button>
+        <button class="btn round" data-ctl="next" title="次へ">⏭</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>yt-dlp</h2>
+        <button class="btn ghost" id="ytdlpUpdate">最新版に更新</button>
+      </div>
+      <div class="small"><span id="ytdlpVer">—</span></div>
+      <div class="muted small" id="ytdlpPath"></div>
+      <div class="error" id="ytdlpError"></div>
+      <p class="muted small">再生できない動画が増えたら更新してください（公式リリースを取得し、チェックサムを検証してからアプリ専用フォルダに保存します）。</p>
+    </div>
+  </section>
+
+  <!-- ============ ミラーリング ============ -->
+  <section class="page" id="page-mirror">
+    <div class="card">
+      <div class="card-head">
+        <h2>スマホ画面のミラーリング</h2>
+        <div class="seg" id="modeSeg">
+          <button data-mode="usb">USB</button>
+          <button data-mode="wifi">Wi-Fi</button>
+        </div>
+      </div>
+      <div class="devices" id="devices"></div>
+      <div class="row">
+        <button class="btn primary wide" id="mirrorStart">ミラーリング開始</button>
+        <button class="btn danger wide hidden" id="mirrorStop">ミラーリング停止</button>
+      </div>
+      <div class="msg" id="mirrorMsg"></div>
+      <div class="error" id="mirrorError"></div>
+      <div class="muted small" id="scrcpyInfo"></div>
+    </div>
+
+    <div class="card mode-usb">
+      <h3>USB で使う</h3>
+      <ol class="howto">
+        <li>スマホの［設定］→［デバイス情報］→［ビルド番号］を7回タップして開発者向けオプションを有効化</li>
+        <li>［開発者向けオプション］→［USB デバッグ］をオン</li>
+        <li>USB ケーブルで接続し、スマホに出る「USB デバッグを許可しますか？」で許可</li>
+      </ol>
+    </div>
+
+    <div class="mode-wifi">
+      <div class="card">
+        <h3>Wi-Fi（テザリング）で接続</h3>
+        <div class="row">
+          <label class="grow">スマホの IP アドレス
+            <input id="wifiHost" type="text" inputmode="decimal" placeholder="自動">
+          </label>
+          <label class="narrow">ポート
+            <input id="wifiPort" type="number" min="1" max="65535">
+          </label>
+          <button class="btn primary" id="wifiConnect">接続</button>
+        </div>
+        <p class="muted small" id="gwHint"></p>
+      </div>
+
+      <div class="card">
+        <h3>方法1：USB で一度だけ準備する（おすすめ）</h3>
+        <p class="small">USB デバッグを許可した状態でケーブルをつなぎ、下のボタンを押すと Wi-Fi 接続に切り替わります。切り替え後はケーブルを抜いて大丈夫です。スマホを再起動したらもう一度行ってください。テザリング中でも使えます。</p>
+        <button class="btn" id="tcpipBtn">USB 接続中のスマホを Wi-Fi モードに切替</button>
+      </div>
+
+      <div class="card">
+        <h3>方法2：ワイヤレスデバッグ（Android 11 以降）</h3>
+        <p class="small">［開発者向けオプション］→［ワイヤレスデバッグ］→［ペア設定コードによるデバイスのペア設定］に表示される「IP アドレスとポート」と「6桁のコード」を入力します。ペアリング後、ワイヤレスデバッグ画面の「IP アドレスとポート」（ペアリング用とは別の番号）を上の欄に入れて接続してください。</p>
+        <p class="small warn">※ スマホがテザリング（ホットスポット）中だとワイヤレスデバッグをオンにできない機種が多いです。その場合は方法1を使ってください。</p>
+        <div class="row">
+          <label class="grow">IP アドレス:ポート
+            <input id="pairHost" type="text" placeholder="192.168.x.x:37123">
+          </label>
+          <label class="narrow">コード
+            <input id="pairCodeIn" type="text" inputmode="numeric" maxlength="6" placeholder="123456">
+          </label>
+          <button class="btn" id="pairBtn">ペアリング</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>画質・動作</h3>
+      <div class="form">
+        <label>最大解像度（長辺）
+          <select data-cfg="mirror.maxSize" data-type="int">
+            <option value="0">制限なし</option><option value="1920">1920</option><option value="1600">1600</option>
+            <option value="1280">1280</option><option value="1024">1024</option><option value="800">800</option>
+          </select>
+        </label>
+        <label>ビットレート
+          <select data-cfg="mirror.bitrate" data-type="int">
+            <option value="2">2 Mbps</option><option value="4">4 Mbps</option><option value="8">8 Mbps</option><option value="16">16 Mbps</option>
+          </select>
+        </label>
+        <label>最大フレームレート
+          <select data-cfg="mirror.maxFps" data-type="int">
+            <option value="0">制限なし</option><option value="60">60</option><option value="30">30</option><option value="24">24</option>
+          </select>
+        </label>
+        <label class="check"><input type="checkbox" data-cfg="mirror.audio">音声も転送（Android 11 以降）</label>
+        <label class="check"><input type="checkbox" data-cfg="mirror.fullscreen">全画面で表示</label>
+        <label class="check"><input type="checkbox" data-cfg="mirror.turnScreenOff">スマホの画面を消灯</label>
+        <label class="check"><input type="checkbox" data-cfg="mirror.stayAwake">スマホをスリープさせない</label>
+        <label class="check"><input type="checkbox" data-cfg="mirror.alwaysOnTop">常に最前面</label>
+        <label class="full">scrcpy 追加オプション
+          <input type="text" data-cfg="mirror.extraArgs" placeholder="例: --keyboard=uhid">
+        </label>
+      </div>
+      <p class="muted small">ミラーリングを終えるときは、ウィンドウを閉じるか「ミラーリング停止」を押します。Wi-Fi 接続時はビットレート 4 Mbps・1280 程度が安定します。</p>
+    </div>
+  </section>
+
+  <!-- ============ 設定 ============ -->
+  <section class="page" id="page-settings">
+    <div class="card">
+      <h3>キャスト受信</h3>
+      <div class="form">
+        <label class="full">表示名（スマホのキャスト一覧に出る名前）
+          <input type="text" data-cfg="cast.deviceName" maxlength="60">
+        </label>
+        <label>動画の画質（上限）
+          <select data-cfg="cast.quality" data-type="int">
+            <option value="360">360p（データ節約）</option><option value="480">480p</option><option value="720">720p</option>
+            <option value="1080">1080p</option><option value="0">最高</option>
+          </select>
+        </label>
+        <label>DIAL ポート
+          <input type="number" data-cfg="cast.dialPort" data-type="int" min="1024" max="65535">
+        </label>
+        <label class="check"><input type="checkbox" data-cfg="cast.pairingCode">テレビコードでのリンクを有効にする</label>
+        <label class="check"><input type="checkbox" data-cfg="cast.fullscreen">動画を全画面で再生</label>
+        <label class="check"><input type="checkbox" data-cfg="cast.hwdec">ハードウェアデコードを使う</label>
+        <label class="full">yt-dlp のパス（空欄で自動）
+          <input type="text" data-cfg="cast.ytdlpPath" placeholder="自動">
+        </label>
+      </div>
+    </div>
+    <div class="card">
+      <h3>起動</h3>
+      <label class="check"><input type="checkbox" id="autostart">ログイン時にキャスト受信をバックグラウンドで起動</label>
+      <p class="muted small">ウィンドウを閉じてもキャスト受信は動き続けます。完全に終了するには下のボタンを押してください。</p>
+      <button class="btn danger" id="quitBtn">Motivnavi Cast を終了</button>
+    </div>
+    <div class="card">
+      <h3>環境</h3>
+      <table class="env" id="envTable"></table>
+    </div>
+  </section>
+
+  <!-- ============ ログ ============ -->
+  <section class="page" id="page-log">
+    <div class="card">
+      <div class="card-head"><h2>ログ</h2><button class="btn ghost" id="logClear">表示をクリア</button></div>
+      <pre class="log" id="log"></pre>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+<div class="offline hidden" id="offline">Motivnavi Cast 本体に接続できません。再接続中…</div>
+<script src="app.js"></script>
+</body>
+</html>

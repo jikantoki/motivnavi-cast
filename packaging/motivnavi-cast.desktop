@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Motivnavi Cast
+GenericName=YouTube キャスト受信・スマホミラーリング
+Comment=スマホの YouTube キャストを受信して再生し、scrcpy でスマホ画面をミラーリングします
+Exec=motivnavi-cast
+Icon=motivnavi-cast
+Terminal=false
+Categories=AudioVideo;Video;Player;
+Keywords=YouTube;Cast;キャスト;ミラーリング;scrcpy;テザリング;
+StartupWMClass=xyz.enoki.motivnavi.cast
+StartupNotify=true

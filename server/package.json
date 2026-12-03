@@ -1,0 +1,11 @@
+{
+  "name": "motivnavi-cast-server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "main.js",
+  "engines": { "node": ">=20.10" },
+  "dependencies": {
+    "yt-cast-receiver": "2.1.0"
+  }
+}

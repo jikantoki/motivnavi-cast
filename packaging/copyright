@@ -1,0 +1,12 @@
+Motivnavi Cast
+Copyright (c) 2026 ENOKI ELECTRONICS (https://enoki.xyz)
+
+Bundled Node.js modules (under /usr/lib/motivnavi-cast/server/node_modules) are
+distributed under their own licenses (MIT, ISC, Apache-2.0, BSD-3-Clause,
+BlueOak-1.0.0); see the LICENSE file in each module directory. Including:
+  yt-cast-receiver (MIT) - https://github.com/patrickkfkan/yt-cast-receiver
+  youtubei.js (MIT)      - https://github.com/LuanRT/YouTube.js
+  express (MIT)
+
+This software uses the unofficial YouTube Lounge API. It is not affiliated
+with or endorsed by Google or YouTube.

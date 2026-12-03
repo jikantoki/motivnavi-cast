@@ -1,0 +1,15 @@
+Package: motivnavi-cast
+Version: @VERSION@
+Section: video
+Priority: optional
+Architecture: all
+Installed-Size: @SIZE@
+Maintainer: ENOKI ELECTRONICS <https://enoki.xyz>
+Homepage: https://enoki.xyz
+Depends: nodejs (>= 20.10), mpv, python3, python3-gi, gir1.2-gtk-3.0, gir1.2-webkit2-4.1 | gir1.2-webkit2-4.0, adb | android-tools-adb, scrcpy
+Recommends: yt-dlp
+Description: YouTube cast receiver and scrcpy phone mirroring for Linux
+ Motivnavi Cast receives casts from the YouTube / YouTube Music phone apps
+ (DIAL discovery and "Link with TV code") and plays them with mpv + yt-dlp.
+ It also mirrors and controls an Android phone with scrcpy over USB or
+ Wi-Fi (ADB over TCP/IP), designed for use over a phone's tethering.
