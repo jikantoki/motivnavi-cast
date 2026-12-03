@@ -20,10 +20,15 @@
 ## インストール
 
 ```sh
-sudo apt install ./motivnavi-cast_0.1.0_all.deb
+git clone https://github.com/jikantoki/motivnavi-cast.git
+cd motivnavi-cast
+./build.sh
+sudo apt install ./dist/motivnavi-cast.deb
 ```
 
-依存パッケージ（nodejs, mpv, scrcpy, adb, python3-gi, WebKitGTK）は apt が自動で入れます。
+`./build.sh` で `dist/motivnavi-cast.deb` が作られます。ビルドに必要な nodejs / npm が入っていない場合は、自動でインストールします（sudo のパスワードを聞かれます）。
+
+動作に必要なパッケージ（nodejs, mpv, scrcpy, adb, python3-gi, WebKitGTK）は、deb のインストール時に apt が自動で入れます。
 
 起動はアプリメニューの「Motivnavi Cast」、または `motivnavi-cast` コマンド。
 
@@ -92,7 +97,7 @@ build.sh                 deb の作成（dist/motivnavi-cast.deb を出力）
 packaging/build-deb.sh   deb の作成の本体（build.sh から呼ばれる）
 ```
 
-ビルド: `./build.sh` → `dist/motivnavi-cast.deb` ができます（node / npm / dpkg-deb が必要）。
+ビルド: `./build.sh` → `dist/motivnavi-cast.deb` ができます（node / npm がなければ自動でインストール）。
 
 ## 注意
 
