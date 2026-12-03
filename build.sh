@@ -16,8 +16,13 @@ if ((${#pkgs[@]})); then
   SUDO=""
   [ "$(id -u)" -ne 0 ] && SUDO="sudo"
   echo "ビルドに必要な ${pkgs[*]} をインストールします..."
-  $SUDO apt-get update
-  $SUDO apt-get install -y "${pkgs[@]}"
+  # 自動更新（unattended-upgrades）などが apt を使用中なら、終わるまで最大10分待つ
+  APT_WAIT=(-o DPkg::Lock::Timeout=600)
+  if fuser /var/lib/dpkg/lock-frontend /var/lib/apt/lists/lock >/dev/null 2>&1; then
+    echo "ほかのプロセスが apt を使用中です。終わるまで待ちます..."
+  fi
+  $SUDO apt-get "${APT_WAIT[@]}" update
+  $SUDO apt-get "${APT_WAIT[@]}" install -y "${pkgs[@]}"
 fi
 
 if ! command -v dpkg-deb >/dev/null 2>&1; then
