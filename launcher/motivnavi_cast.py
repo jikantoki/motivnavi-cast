@@ -74,6 +74,12 @@ def open_window():
             gi.require_version("WebKit2", "4.1")
         except ValueError:
             gi.require_version("WebKit2", "4.0")
+        # Wayland の app_id は GTK3 では「プログラム名」から決まる。そのままだと
+        # motivnavi_cast.py になり、KDE が .desktop を見つけられずに W アイコンになる。
+        # Gtk を読み込む（＝初期化する）前に、.desktop のファイル名と同じ ID にしておく。
+        from gi.repository import GLib
+        GLib.set_prgname(APP_ID)
+        GLib.set_application_name("Motivnavi Cast")
         from gi.repository import Gtk, Gdk, WebKit2
     except Exception as e:  # GTK/WebKit が無い環境ではブラウザで開く
         print(f"WebKitGTK を使えないためブラウザで開きます: {e}", file=sys.stderr)
