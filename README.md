@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="packaging/icons/motivnavi-cast-256.png" width="128" height="128" alt="Motivnavi Cast のアイコン">
+</p>
+
 # Motivnavi Cast
 
 スマホのテザリングにつないだ Linux 機で、
@@ -6,6 +10,12 @@
 - **スマホ画面をミラーリングしてタッチ操作**（scrcpy、USB / Wi-Fi を切替）
 
 ができるアプリです。Kubuntu / Ubuntu 向けの deb で配布します。
+
+## スクリーンショット
+
+| キャスト | ミラーリング | 設定 |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/cast.png" alt="キャスト画面：受信状態・テレビコード・再生中の動画" width="280"> | <img src="docs/screenshots/mirror.png" alt="ミラーリング画面：USB / Wi-Fi の切替と画質設定" width="280"> | <img src="docs/screenshots/settings.png" alt="設定画面：表示名・画質・起動設定" width="280"> |
 
 ## インストール
 
