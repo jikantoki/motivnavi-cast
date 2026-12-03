@@ -1,4 +1,5 @@
 :root {
+  color-scheme: dark;
   --bg: #0f1216;
   --panel: #181d23;
   --panel2: #20262e;
@@ -130,6 +131,17 @@ input[type=text], input[type=number], select {
   font: inherit; font-size: 16px; color: var(--text);
   background: #0b0e11; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; min-height: 48px;
 }
+/* WebKitGTK はプルダウンを GTK テーマの部品（白背景）で描くため、独自の見た目に置き換える */
+select {
+  -webkit-appearance: none; appearance: none;
+  padding-right: 40px; cursor: pointer;
+  background-color: #0b0e11;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%238d99a6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 14px center; background-size: 14px 9px;
+}
+select:focus, input[type=text]:focus, input[type=number]:focus { outline: none; border-color: var(--accent); }
+select:disabled { opacity: .5; cursor: default; }
+select option { background-color: var(--panel2); color: var(--text); }
 input[type=checkbox] { width: 24px; height: 24px; accent-color: var(--accent); }
 .form { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px 18px; }
 
