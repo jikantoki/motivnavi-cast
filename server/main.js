@@ -165,6 +165,7 @@ const routes = {
     mirror.stop();
     return { ok: true };
   },
+  'POST /api/mirror/fullscreen': async () => ({ ok: await mirror.toggleFullscreen() }),
   'POST /api/mirror/connect': async (b) => ({ ok: true, message: await mirror.connect(b.host, b.port) }),
   'POST /api/mirror/disconnect': async (b) => ({ ok: true, message: await mirror.disconnect(b.target) }),
   'POST /api/mirror/tcpip': async (b) => ({ ok: true, message: await mirror.enableTcpip(b.serial, b.host) }),

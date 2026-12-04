@@ -9,6 +9,7 @@ export const STATE_DIR = path.join(process.env.XDG_STATE_HOME || path.join(HOME,
 export const CONFIG_FILE = path.join(CONFIG_DIR, 'config.json');
 
 export const DEFAULTS = {
+  configVersion: 2,        // 設定ファイルの形式（移行処理用）
   uiPort: 47811,
   welcomeSeen: false,      // ようこそ画面を一度閉じたら true
   cast: {
@@ -17,7 +18,7 @@ export const DEFAULTS = {
     dialPort: 8099,
     pairingCode: true,
     quality: 720,          // 360 / 480 / 720 / 1080 / 0 (=最高)
-    fullscreen: true,
+    fullscreen: false,     // false = ウィンドウを最大化して表示
     hwdec: true,
     volume: 100,
     ytdlpPath: ''          // 空なら自動検出
@@ -32,7 +33,7 @@ export const DEFAULTS = {
     audio: true,
     turnScreenOff: false,
     stayAwake: true,
-    fullscreen: true,
+    fullscreen: false,     // false = ウィンドウを最大化して表示
     alwaysOnTop: false,
     extraArgs: ''
   },
@@ -65,7 +66,21 @@ export function loadConfig() {
   } catch {
     // 初回起動 or 壊れている場合はデフォルト
   }
-  return deepMerge(DEFAULTS, saved);
+  const cfg = deepMerge(DEFAULTS, saved);
+  if ((Number(saved.configVersion) || 1) < 2) {
+    // v2: 既定の表示を「全画面」から「ウィンドウ（最大化）」に変更
+    cfg.cast.fullscreen = false;
+    cfg.mirror.fullscreen = false;
+    cfg.configVersion = 2;
+    if (Object.keys(saved).length) {
+      try {
+        saveConfig(cfg);
+      } catch {
+        // 保存できなくても動作には影響しない
+      }
+    }
+  }
+  return cfg;
 }
 
 export function saveConfig(cfg) {

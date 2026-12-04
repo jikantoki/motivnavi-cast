@@ -2,6 +2,9 @@ import { spawn } from 'node:child_process';
 import { EventEmitter } from 'node:events';
 import { run, which } from './proc.js';
 import { getNetworkInfo } from './net.js';
+import { maximizeWindow, toggleFullscreenWindow } from './window.js';
+
+export const MIRROR_TITLE = 'Motivnavi Cast ミラーリング';
 
 /** `adb devices -l` の出力を解析 */
 export function parseAdbDevices(text) {
@@ -36,7 +39,7 @@ export function parseScrcpyMajor(text) {
 
 /** 設定から scrcpy の引数を組み立てる（バージョン差を吸収） */
 export function buildScrcpyArgs(serial, opt, major) {
-  const args = ['-s', serial, '--window-title', 'Motivnavi Cast ミラーリング'];
+  const args = ['-s', serial, '--window-title', MIRROR_TITLE];
   if (opt.maxSize) args.push(`--max-size=${opt.maxSize}`);
   if (opt.bitrate) args.push(major >= 2 ? `--video-bit-rate=${opt.bitrate}M` : `--bit-rate=${opt.bitrate}M`);
   if (opt.maxFps) args.push(`--max-fps=${opt.maxFps}`);
@@ -260,9 +263,27 @@ export class MirrorService extends EventEmitter {
     this.state.runningSerial = dev.serial;
     this.state.lastError = '';
     let tail = '';
+    // 全画面にしない場合は、ウィンドウが開いたら最大化する（scrcpy に最大化オプションがないため）
+    let maxTimer = null;
+    const scheduleMaximize = () => {
+      if (maxTimer === false) return;
+      clearTimeout(maxTimer);
+      maxTimer = false;
+      const match = { pid: proc.pid, title: MIRROR_TITLE };
+      // ウィンドウの表示とタイミングが重なることがあるので 2 回試す
+      for (const ms of [300, 1500]) {
+        setTimeout(() => {
+          if (this.#proc === proc) maximizeWindow(match).catch(() => {});
+        }, ms);
+      }
+    };
+    if (!this.#cfg.mirror.fullscreen) maxTimer = setTimeout(scheduleMaximize, 2500);
+    else maxTimer = false;
     const onOut = (d) => {
       const s = String(d);
       tail = (tail + s).slice(-1500);
+      // 最初の映像フレームでウィンドウが作られる（「Texture: 1080x2400」などのログ）
+      if (maxTimer !== false && /Texture:|Renderer:/i.test(s)) scheduleMaximize();
       for (const line of s.split('\n')) if (line.trim()) this.#log.debug(`scrcpy: ${line.trim()}`);
     };
     proc.stdout.on('data', onOut);
@@ -271,6 +292,7 @@ export class MirrorService extends EventEmitter {
       this.state.lastError = err.message;
     });
     proc.on('exit', (code, signal) => {
+      clearTimeout(maxTimer);
       this.#proc = null;
       this.state.running = false;
       this.state.runningSerial = '';
@@ -288,6 +310,14 @@ export class MirrorService extends EventEmitter {
 
   stop() {
     if (this.#proc) this.#proc.kill('SIGTERM');
+  }
+
+  /** ミラーリング画面の全画面表示を切り替える */
+  async toggleFullscreen() {
+    if (!this.#proc) throw new Error('ミラーリングしていません');
+    const ok = await toggleFullscreenWindow({ pid: this.#proc.pid, title: MIRROR_TITLE });
+    if (!ok) throw new Error('この環境では切り替えられません。ミラーリング画面で Alt+F を押してください');
+    return true;
   }
 
   shutdown() {

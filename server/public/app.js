@@ -101,6 +101,7 @@ for (const el of $$('[data-cfg]')) {
   el.addEventListener(evt, () => {
     let v = el.type === 'checkbox' ? el.checked : el.value;
     if (el.dataset.type === 'int') v = parseInt(v, 10) || 0;
+    else if (el.dataset.type === 'bool') v = v === 'true';
     api('/api/config', patchFor(el.dataset.cfg, v));
   });
 }
@@ -182,6 +183,11 @@ function renderCast() {
   const active = ['playing', 'paused', 'loading'].includes(p.status);
   $$('[data-ctl]').forEach((b) => (b.disabled = !active));
   $('#playPause').disabled = !active;
+  const fsBtn = $('#castFs');
+  fsBtn.disabled = !active;
+  fsBtn.classList.toggle('on', !!p.fullscreen);
+  fsBtn.title = p.fullscreen ? '全画面を解除' : '全画面表示';
+  fsBtn.setAttribute('aria-label', fsBtn.title);
   const speed = Number(p.speed) || 1;
   $$('#speedSeg button').forEach((b) => b.classList.toggle('active', Number(b.dataset.speed) === speed));
   $('#speedLabel').textContent = speed === 1 ? '速度' : `速度 ${speed}x`;
@@ -222,6 +228,7 @@ function renderMirror() {
 
   $('#mirrorStart').classList.toggle('hidden', m.running);
   $('#mirrorStop').classList.toggle('hidden', !m.running);
+  $('#mirrorFs').classList.toggle('hidden', !m.running);
   $('#mirrorStart').disabled = !selectedSerial || !!m.busy || !m.scrcpy;
   $('#mirrorMsg').textContent = m.busy ? `${m.busy}中…` : m.running ? `ミラーリング中：${m.runningSerial}` : m.lastMessage || '';
   $('#mirrorError').textContent = m.lastError || '';
@@ -280,6 +287,7 @@ $$('[data-ctl]').forEach((b) => b.addEventListener('click', () => api('/api/cast
 $$('#speedSeg button').forEach((b) =>
   b.addEventListener('click', () => api('/api/cast/control', { action: 'speed', value: Number(b.dataset.speed) }))
 );
+$('#castFs').addEventListener('click', () => api('/api/cast/control', { action: 'fullscreen' }));
 $('#playPause').addEventListener('click', () => {
   api('/api/cast/control', { action: S.cast.player.status === 'playing' ? 'pause' : 'resume' });
 });
@@ -304,6 +312,7 @@ $('#devices').addEventListener('click', (e) => {
 });
 $('#mirrorStart').addEventListener('click', () => api('/api/mirror/start', { serial: selectedSerial }));
 $('#mirrorStop').addEventListener('click', () => api('/api/mirror/stop'));
+$('#mirrorFs').addEventListener('click', () => api('/api/mirror/fullscreen'));
 
 $('#wifiHost').addEventListener('input', (e) => (e.target.dataset.touched = '1'));
 $('#wifiHost').addEventListener('change', (e) => {

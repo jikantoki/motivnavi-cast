@@ -1,6 +1,7 @@
 import { Player, PLAYER_STATUSES } from 'yt-cast-receiver';
 import { MpvProcess, sleep } from './mpv.js';
 import { YtdlpResolver } from './resolver.js';
+import { activateWindow } from './window.js';
 
 const LOAD_TIMEOUT_MS = 90_000;
 /** available_at までの待ちの上限（これ以上はおかしいので待たずに試す） */
@@ -27,6 +28,7 @@ export function formatForQuality(q) {
  * yt-cast-receiver の Player 実装。URL の解決は yt-dlp（resolver.js）、再生は mpv に任せる。
  * events: 'info' ({ videoId, title, paused }) — UI 表示用
  *         'speed' (speed: number) — 再生速度が変わった（スマホ・UI・mpv のキー操作のどれからでも）
+ *         'fullscreen' (on: boolean) — 全画面表示が切り替わった（UI・mpv の F キーのどちらからでも）
  */
 export class MpvPlayer extends Player {
   #mpv;
@@ -34,6 +36,7 @@ export class MpvPlayer extends Player {
   #loadToken = 0;
   #volume = { level: 100, muted: false };
   #speed = 1;
+  #fullscreen = false;
   #title = '';
   #videoId = '';
   #lastSelfPauseAt = 0;
@@ -69,7 +72,8 @@ export class MpvPlayer extends Player {
       '--demuxer-readahead-secs=20',
       `--volume=${this.#volume.level}`
     ];
-    if (fullscreen) args.push('--fs');
+    // 全画面にしない場合はウィンドウを最大化して開く（UI の「全画面表示」や F キーで切替可）
+    args.push(fullscreen ? '--fs' : '--window-maximized=yes');
     args.push(`--hwdec=${hwdec ? 'auto-safe' : 'no'}`);
     this.#mpv.setArgs(args);
   }
@@ -102,6 +106,19 @@ export class MpvPlayer extends Player {
     return true;
   }
 
+  get fullscreen() {
+    return this.#fullscreen;
+  }
+
+  /** 全画面表示を切り替える（mpv のウィンドウが開いているときだけ） */
+  async toggleFullscreen() {
+    if (!this.#mpv.running) throw new Error('動画を再生していません');
+    await this.#mpv.command('cycle', 'fullscreen');
+    // UI から押した場合、mpv のウィンドウが後ろに隠れていることがあるので前面に出す
+    activateWindow({ pid: this.#mpv.pid }).catch(() => {});
+    return true;
+  }
+
   get nowPlaying() {
     return { videoId: this.#videoId, title: this.#title };
   }
@@ -112,7 +129,7 @@ export class MpvPlayer extends Player {
     if (!wasRunning) {
       // 速度は observe より先に設定する（起動直後の 1.0 を通知しないため）
       await this.#mpv.set('speed', this.#speed).catch(() => {});
-      await Promise.all(['pause', 'media-title', 'speed'].map((p) => this.#mpv.observe(p).catch(() => {})));
+      await Promise.all(['pause', 'media-title', 'speed', 'fullscreen'].map((p) => this.#mpv.observe(p).catch(() => {})));
       // 再生失敗の理由（HTTP 403 など）をログに出すため、mpv のエラーメッセージを受け取る
       await this.#mpv.command('request_log_messages', 'warn').catch(() => {});
       await this.#mpv.set('mute', this.#volume.muted).catch(() => {});
@@ -316,6 +333,12 @@ export class MpvPlayer extends Player {
         this.#speed = Math.round(v * 100) / 100;
         this.emit('speed', this.#speed);
       }
+    } else if (name === 'fullscreen') {
+      const on = value === true;
+      if (on !== this.#fullscreen) {
+        this.#fullscreen = on;
+        this.emit('fullscreen', on);
+      }
     } else if (name === 'pause') {
       if (Date.now() - this.#lastSelfPauseAt < 1500) return;
       // mpv ウィンドウ上で一時停止/再開された（スペースキーやクリック）
@@ -340,6 +363,10 @@ export class MpvPlayer extends Player {
 
   #onMpvExit() {
     this.#cancelWaiters();
+    if (this.#fullscreen) {
+      this.#fullscreen = false;
+      this.emit('fullscreen', false);
+    }
     // ユーザーが mpv ウィンドウを閉じた（q キー等）場合
     if (this.status === PLAYER_STATUSES.PLAYING || this.status === PLAYER_STATUSES.PAUSED || this.status === PLAYER_STATUSES.LOADING) {
       this.#videoId = '';

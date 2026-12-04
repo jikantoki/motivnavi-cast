@@ -60,6 +60,7 @@
         <button class="btn round big" id="playPause" title="再生/一時停止">⏯</button>
         <button class="btn round" data-ctl="stop" title="停止">⏹</button>
         <button class="btn round" data-ctl="next" title="次へ">⏭</button>
+        <button class="btn round" id="castFs" title="全画面表示" aria-label="全画面表示"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
       </div>
       <div class="speed-row">
         <span class="muted small" id="speedLabel">速度</span>
@@ -99,6 +100,7 @@
       <div class="devices" id="devices"></div>
       <div class="row">
         <button class="btn primary wide" id="mirrorStart">ミラーリング開始</button>
+        <button class="btn wide hidden" id="mirrorFs"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>全画面表示 切替</span></button>
         <button class="btn danger wide hidden" id="mirrorStop">ミラーリング停止</button>
       </div>
       <div class="msg" id="mirrorMsg"></div>
@@ -172,7 +174,6 @@
           </select>
         </label>
         <label class="check"><input type="checkbox" data-cfg="mirror.audio">音声も転送（Android 11 以降）</label>
-        <label class="check"><input type="checkbox" data-cfg="mirror.fullscreen">全画面で表示</label>
         <label class="check"><input type="checkbox" data-cfg="mirror.turnScreenOff">スマホの画面を消灯</label>
         <label class="check"><input type="checkbox" data-cfg="mirror.stayAwake">スマホをスリープさせない</label>
         <label class="check"><input type="checkbox" data-cfg="mirror.alwaysOnTop">常に最前面</label>
@@ -186,6 +187,24 @@
 
   <!-- ============ 設定 ============ -->
   <section class="page" id="page-settings">
+    <div class="card">
+      <h3>表示</h3>
+      <div class="form">
+        <label>動画再生の表示方法
+          <select data-cfg="cast.fullscreen" data-type="bool">
+            <option value="false">ウィンドウ（最大化）</option>
+            <option value="true">全画面</option>
+          </select>
+        </label>
+        <label>ミラーリングの表示方法
+          <select data-cfg="mirror.fullscreen" data-type="bool">
+            <option value="false">ウィンドウ（最大化）</option>
+            <option value="true">全画面</option>
+          </select>
+        </label>
+      </div>
+      <p class="muted small">ウィンドウを開いたときの表示方法です。開いたあとは「全画面表示」ボタンでいつでも切り替えられます（動画のウィンドウでは F キー、ミラーリングのウィンドウでは Alt+F でも切替可）。</p>
+    </div>
     <div class="card">
       <h3>キャスト受信</h3>
       <div class="form">
@@ -202,7 +221,6 @@
           <input type="number" data-cfg="cast.dialPort" data-type="int" min="1024" max="65535">
         </label>
         <label class="check"><input type="checkbox" data-cfg="cast.pairingCode">テレビコードでのリンクを有効にする</label>
-        <label class="check"><input type="checkbox" data-cfg="cast.fullscreen">動画を全画面で再生</label>
         <label class="check"><input type="checkbox" data-cfg="cast.hwdec">ハードウェアデコードを使う</label>
         <label class="full">yt-dlp のパス（空欄で自動）
           <input type="text" data-cfg="cast.ytdlpPath" placeholder="自動">
@@ -291,7 +309,7 @@
     <h2 class="welcome-h">知っておくと便利</h2>
     <ul class="tips">
       <li>ウィンドウを閉じても、キャスト受信は裏で動き続けます。完全に終了するには「設定」→［Motivnavi Cast を終了］を押します</li>
-      <li>画質・全画面表示・ログイン時の自動起動などは「設定」タブで変えられます</li>
+      <li>画質・全画面で開くかどうか・ログイン時の自動起動などは「設定」タブで変えられます</li>
       <li>再生できない動画が増えたら、「キャスト」タブの yt-dlp［最新版に更新］を押してください</li>
       <li>うまく動かないときは、「ログ」タブに原因が表示されます</li>
       <li>この画面は、右上の［?］からいつでも開けます</li>

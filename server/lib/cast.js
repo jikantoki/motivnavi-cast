@@ -60,7 +60,7 @@ export class CastService extends EventEmitter {
     pairingCode: '',
     pairingStatus: 'off', // off | requesting | ok | error
     pairingError: '',
-    player: { status: 'idle', videoId: '', title: '', position: 0, duration: 0, volume: 100, muted: false, speed: 1 },
+    player: { status: 'idle', videoId: '', title: '', position: 0, duration: 0, volume: 100, muted: false, speed: 1, fullscreen: false },
     ytdlp: { path: '', version: '', updating: false, error: '' }
   };
 
@@ -83,6 +83,10 @@ export class CastService extends EventEmitter {
       this.#changed();
     });
     this.#player.on('speed', (speed) => this.#onSpeedChanged(speed));
+    this.#player.on('fullscreen', (on) => {
+      this.state.player.fullscreen = on;
+      this.#changed();
+    });
   }
 
   #onSpeedChanged(speed) {
@@ -307,6 +311,8 @@ export class CastService extends EventEmitter {
         return p.next();
       case 'previous':
         return p.previous();
+      case 'fullscreen':
+        return p.toggleFullscreen();
       default:
         throw new Error(`unknown action: ${action}`);
     }

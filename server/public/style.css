@@ -85,6 +85,10 @@ h3 { font-size: 17px; margin: 0 0 10px; }
 .btn.ghost { background: transparent; }
 .btn.wide { flex: 1; min-height: 60px; font-size: 18px; }
 .btn.round { width: 64px; height: 64px; border-radius: 50%; padding: 0; font-size: 24px; }
+.btn .ico { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vertical-align: middle; }
+.btn.wide .ico { margin-right: 8px; }
+.btn.round .ico { width: 28px; height: 28px; }
+.btn.round.on { background: var(--accent2); border-color: var(--accent); }
 .btn.round.big { width: 80px; height: 80px; font-size: 30px; background: var(--accent2); border-color: var(--accent); }
 
 .status-line { display: flex; align-items: center; gap: 10px; font-size: 18px; margin: 6px 0; }

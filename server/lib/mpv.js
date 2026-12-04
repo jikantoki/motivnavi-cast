@@ -31,6 +31,10 @@ export class MpvProcess extends EventEmitter {
     return !!this.#proc && !!this.#sock;
   }
 
+  get pid() {
+    return this.#proc?.pid || 0;
+  }
+
   setArgs(args) {
     this.args = args;
   }
