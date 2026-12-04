@@ -10,6 +10,7 @@ export const CONFIG_FILE = path.join(CONFIG_DIR, 'config.json');
 
 export const DEFAULTS = {
   uiPort: 47811,
+  welcomeSeen: false,      // ようこそ画面を一度閉じたら true
   cast: {
     enabled: true,
     deviceName: `Motivnavi Cast (${os.hostname()})`,

@@ -29,6 +29,7 @@ function connect() {
     $('#offline').classList.add('hidden');
     S = JSON.parse(e.data);
     render();
+    checkWelcome();
   });
   es.addEventListener('log', (e) => appendLog(JSON.parse(e.data)));
   es.onerror = () => {
@@ -47,12 +48,39 @@ function toast(msg, isErr) {
 }
 
 // ---------- タブ ----------
-for (const tab of $$('.tab')) {
-  tab.addEventListener('click', () => {
-    $$('.tab').forEach((t) => t.classList.toggle('active', t === tab));
-    $$('.page').forEach((p) => p.classList.toggle('active', p.id === 'page-' + tab.dataset.tab));
-  });
+function switchTab(name) {
+  $$('.tab').forEach((t) => t.classList.toggle('active', t.dataset.tab === name));
+  $$('.page').forEach((p) => p.classList.toggle('active', p.id === 'page-' + name));
 }
+for (const tab of $$('.tab')) tab.addEventListener('click', () => switchTab(tab.dataset.tab));
+
+// ---------- ようこそ画面 ----------
+let welcomeChecked = false;
+function openWelcome() {
+  $('#welcome').classList.remove('hidden');
+  $('#welcome .welcome-box').scrollTop = 0;
+}
+function closeWelcome(tab) {
+  $('#welcome').classList.add('hidden');
+  if (tab) switchTab(tab);
+  // 一度閉じたら次回から自動では出さない
+  if (S && !S.config.welcomeSeen) api('/api/welcome/seen');
+}
+/** 初回起動（まだ一度も閉じていない）ならようこそ画面を出す */
+function checkWelcome() {
+  if (welcomeChecked || !S) return;
+  welcomeChecked = true;
+  if (!S.config.welcomeSeen) openWelcome();
+}
+$('#helpBtn').addEventListener('click', openWelcome);
+$('#welcomeClose').addEventListener('click', () => closeWelcome());
+$$('[data-welcome-go]').forEach((b) => b.addEventListener('click', () => closeWelcome(b.dataset.welcomeGo)));
+$('#welcome').addEventListener('click', (e) => {
+  if (e.target.id === 'welcome') closeWelcome();
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !$('#welcome').classList.contains('hidden')) closeWelcome();
+});
 
 // ---------- 設定フォーム（data-cfg） ----------
 function getPath(obj, path) {
@@ -154,6 +182,9 @@ function renderCast() {
   const active = ['playing', 'paused', 'loading'].includes(p.status);
   $$('[data-ctl]').forEach((b) => (b.disabled = !active));
   $('#playPause').disabled = !active;
+  const speed = Number(p.speed) || 1;
+  $$('#speedSeg button').forEach((b) => b.classList.toggle('active', Number(b.dataset.speed) === speed));
+  $('#speedLabel').textContent = speed === 1 ? '速度' : `速度 ${speed}x`;
 
   const y = c.ytdlp;
   $('#ytdlpVer').textContent = y.path ? `バージョン ${y.version || '不明'}` : '見つかりません（「最新版に更新」を押してください）';
@@ -246,6 +277,9 @@ $('#castToggle').addEventListener('click', () => {
 });
 $('#pairRefresh').addEventListener('click', () => api('/api/cast/pairing/refresh'));
 $$('[data-ctl]').forEach((b) => b.addEventListener('click', () => api('/api/cast/control', { action: b.dataset.ctl })));
+$$('#speedSeg button').forEach((b) =>
+  b.addEventListener('click', () => api('/api/cast/control', { action: 'speed', value: Number(b.dataset.speed) }))
+);
 $('#playPause').addEventListener('click', () => {
   api('/api/cast/control', { action: S.cast.player.status === 'playing' ? 'pause' : 'resume' });
 });

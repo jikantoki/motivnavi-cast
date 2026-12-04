@@ -128,6 +128,13 @@ const routes = {
     await updateConfig(b || {});
     return { ok: true };
   },
+  'POST /api/welcome/seen': async () => {
+    // 設定の再適用（キャスト受信の再起動など）は不要なので updateConfig を通さない
+    config.welcomeSeen = true;
+    saveConfig(config);
+    schedulePush();
+    return { ok: true };
+  },
   'POST /api/autostart': async (b) => {
     setAutostart(!!b.enabled);
     schedulePush();
@@ -145,7 +152,7 @@ const routes = {
     cast.refreshPairing();
     return { ok: true };
   },
-  'POST /api/cast/control': async (b) => ({ ok: await cast.control(b.action) }),
+  'POST /api/cast/control': async (b) => ({ ok: await cast.control(b.action, b.value) }),
   'POST /api/cast/ytdlp/update': async () => {
     await cast.updateYtdlp();
     return { ok: !cast.state.ytdlp.error, error: cast.state.ytdlp.error };

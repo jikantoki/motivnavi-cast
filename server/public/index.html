@@ -17,6 +17,7 @@
     <button class="tab" data-tab="log">ログ</button>
   </nav>
   <div class="net" id="netBadge" title="ネットワーク">—</div>
+  <button class="help-btn" id="helpBtn" title="使い方" aria-label="使い方">?</button>
 </header>
 
 <main>
@@ -59,6 +60,17 @@
         <button class="btn round big" id="playPause" title="再生/一時停止">⏯</button>
         <button class="btn round" data-ctl="stop" title="停止">⏹</button>
         <button class="btn round" data-ctl="next" title="次へ">⏭</button>
+      </div>
+      <div class="speed-row">
+        <span class="muted small" id="speedLabel">速度</span>
+        <div class="seg speed" id="speedSeg">
+          <button data-speed="0.5">0.5x</button>
+          <button data-speed="0.75">0.75x</button>
+          <button data-speed="1">1x</button>
+          <button data-speed="1.25">1.25x</button>
+          <button data-speed="1.5">1.5x</button>
+          <button data-speed="2">2x</button>
+        </div>
       </div>
     </div>
 
@@ -217,6 +229,80 @@
     </div>
   </section>
 </main>
+
+<!-- ============ ようこそ（初回起動時・右上の［?］から表示） ============ -->
+<div class="welcome hidden" id="welcome" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
+  <div class="welcome-box">
+    <button class="welcome-close" id="welcomeClose" title="閉じる" aria-label="閉じる">×</button>
+    <div class="welcome-hero">
+      <img src="icon.svg" alt="">
+      <div>
+        <h1 id="welcomeTitle">Motivnavi Cast へようこそ</h1>
+        <p class="muted">スマホの YouTube や、スマホの画面そのものを、この機器の画面に映すアプリです。</p>
+      </div>
+    </div>
+
+    <h2 class="welcome-h">できること</h2>
+    <div class="welcome-grid">
+      <div class="feature">
+        <div class="feature-head">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-5M3 10a8 8 0 0 1 8 8M3 14a4 4 0 0 1 4 4M3 18h.01"/></svg>
+          <h3>YouTube のキャスト受信</h3>
+        </div>
+        <ul>
+          <li>スマホの YouTube・YouTube Music アプリのキャストボタンから、この機器で再生できます</li>
+          <li>再生・一時停止・シーク・音量・再生速度（0.5〜2倍）をスマホから操作できます</li>
+          <li>再生リストやおすすめの次の動画へ自動で進みます</li>
+        </ul>
+      </div>
+      <div class="feature">
+        <div class="feature-head">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>
+          <h3>スマホ画面のミラーリング</h3>
+        </div>
+        <ul>
+          <li>Android スマホの画面をそのまま表示し、タッチで操作できます（scrcpy）</li>
+          <li>USB ケーブル、または Wi-Fi（テザリング中も可）でつなげます</li>
+          <li>スマホの音声もこの機器から出せます（Android 11 以降）</li>
+        </ul>
+      </div>
+    </div>
+
+    <h2 class="welcome-h">はじめかた</h2>
+    <div class="welcome-grid">
+      <div class="feature">
+        <h3>キャストする</h3>
+        <ol class="howto">
+          <li>スマホのテザリングをオンにして、この機器をつなぎます</li>
+          <li>「キャスト」タブに出る 12 桁のテレビコードを、YouTube アプリの［設定］→［テレビで見る］→［テレビコードでリンク］に入力します</li>
+          <li>2 回目からは、動画のキャストボタンでこの機器を選ぶだけです</li>
+        </ol>
+      </div>
+      <div class="feature">
+        <h3>ミラーリングする</h3>
+        <ol class="howto">
+          <li>スマホの開発者向けオプションで［USB デバッグ］をオンにします</li>
+          <li>USB ケーブルでつなぎ、スマホに出る確認で「許可」を押します</li>
+          <li>「ミラーリング」タブで［ミラーリング開始］。Wi-Fi で使うときは、最初に一度だけ［Wi-Fi モードに切替］を押します</li>
+        </ol>
+      </div>
+    </div>
+
+    <h2 class="welcome-h">知っておくと便利</h2>
+    <ul class="tips">
+      <li>ウィンドウを閉じても、キャスト受信は裏で動き続けます。完全に終了するには「設定」→［Motivnavi Cast を終了］を押します</li>
+      <li>画質・全画面表示・ログイン時の自動起動などは「設定」タブで変えられます</li>
+      <li>再生できない動画が増えたら、「キャスト」タブの yt-dlp［最新版に更新］を押してください</li>
+      <li>うまく動かないときは、「ログ」タブに原因が表示されます</li>
+      <li>この画面は、右上の［?］からいつでも開けます</li>
+    </ul>
+
+    <div class="welcome-actions">
+      <button class="btn" data-welcome-go="mirror">ミラーリングを始める</button>
+      <button class="btn primary" data-welcome-go="cast">キャストを始める</button>
+    </div>
+  </div>
+</div>
 
 <div class="toast" id="toast"></div>
 <div class="offline hidden" id="offline">Motivnavi Cast 本体に接続できません。再接続中…</div>

@@ -4,7 +4,8 @@ import { EventEmitter } from 'node:events';
 import YouTubeCastReceiver, { DataStore, PLAYER_STATUSES } from 'yt-cast-receiver';
 import { DATA_DIR } from './config.js';
 import { MpvPlayer } from './mpv-player.js';
-import { resolveYtdlp, getYtdlpVersion, ytdlRawOptions, updateYtdlp } from './ytdlp.js';
+import { installSpeedBridge } from './speed-bridge.js';
+import { resolveYtdlp, getYtdlpVersion, ytdlArgs, updateYtdlp } from './ytdlp.js';
 
 /** 受信機のセッション情報（スクリーンIDなど）を JSON ファイルに保存する DataStore */
 class JsonDataStore extends DataStore {
@@ -49,6 +50,7 @@ export class CastService extends EventEmitter {
   #receiverLog;
   #player;
   #receiver = null;
+  #speedBridge = null;
   #pairing = null;
   #pairingTimer = null;
   state = {
@@ -58,7 +60,7 @@ export class CastService extends EventEmitter {
     pairingCode: '',
     pairingStatus: 'off', // off | requesting | ok | error
     pairingError: '',
-    player: { status: 'idle', videoId: '', title: '', position: 0, duration: 0, volume: 100, muted: false },
+    player: { status: 'idle', videoId: '', title: '', position: 0, duration: 0, volume: 100, muted: false, speed: 1 },
     ytdlp: { path: '', version: '', updating: false, error: '' }
   };
 
@@ -80,6 +82,34 @@ export class CastService extends EventEmitter {
       this.state.player.muted = !!current.volume?.muted;
       this.#changed();
     });
+    this.#player.on('speed', (speed) => this.#onSpeedChanged(speed));
+  }
+
+  #onSpeedChanged(speed) {
+    this.state.player.speed = speed;
+    this.#log.info(`再生速度: ${speed}x`);
+    this.#changed();
+    this.#speedBridge?.notify(speed);
+    // スマホ側のシークバーを今の位置に合わせ直す
+    if (this.#player.status === PLAYER_STATUSES.PLAYING || this.#player.status === PLAYER_STATUSES.PAUSED) {
+      this.#player.notifyExternalStateChange().catch(() => {});
+    }
+  }
+
+  async #setupSpeedBridge() {
+    if (this.#speedBridge) return;
+    const bridge = await installSpeedBridge(this.#log);
+    if (!bridge) return;
+    this.#speedBridge = bridge;
+    bridge.on('setSpeed', (v) => {
+      this.#log.info(`スマホから再生速度の変更: ${v}x`);
+      this.#player.setSpeed(v).catch((err) => this.#log.warn(`再生速度を変更できません: ${err.message}`));
+    });
+    bridge.on('senderReady', () => {
+      const v = this.#player.speed;
+      // ライブラリの nowPlaying 応答の後に届くよう少し待つ
+      if (v !== 1) setTimeout(() => bridge.notify(v), 500);
+    });
   }
 
   #changed() {
@@ -92,7 +122,7 @@ export class CastService extends EventEmitter {
     Object.assign(this.state.ytdlp, { path: p, version });
     this.#player.configure({
       ytdlpPath: p,
-      ytdlRawOptions: ytdlRawOptions(version),
+      ytdlArgs: ytdlArgs(version),
       quality: this.#cfg.cast.quality,
       fullscreen: this.#cfg.cast.fullscreen,
       hwdec: this.#cfg.cast.hwdec
@@ -147,6 +177,7 @@ export class CastService extends EventEmitter {
     this.state.error = '';
     this.#changed();
     await this.refreshYtdlp();
+    await this.#setupSpeedBridge();
     const name = this.#cfg.cast.deviceName || 'Motivnavi Cast';
     const receiver = new YouTubeCastReceiver(this.#player, {
       device: { name, screenName: name, brand: 'Motivnavi Cast', model: 'Linux' },
@@ -192,6 +223,7 @@ export class CastService extends EventEmitter {
     this.stopPairing();
     const r = this.#receiver;
     this.#receiver = null;
+    this.#speedBridge?.reset();
     if (r) {
       try {
         await r.stop();
@@ -260,9 +292,11 @@ export class CastService extends EventEmitter {
   }
 
   /** UI からの再生操作。Player のメソッド経由で呼ぶとスマホ側にも状態が通知される。 */
-  async control(action) {
+  async control(action, value) {
     const p = this.#player;
     switch (action) {
+      case 'speed':
+        return p.setSpeed(value);
       case 'pause':
         return p.pause();
       case 'resume':

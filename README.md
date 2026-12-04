@@ -54,6 +54,13 @@ sudo apt install ./dist/motivnavi-cast.deb
 
 同じネットワーク上では、YouTube アプリのキャストボタンにそのまま表示されます（UDP 1900 / TCP 8099 を使用。ファイアウォールを有効にしている場合は許可してください）。
 
+### 再生速度（0.5〜2倍）
+
+スマホの YouTube アプリの［再生速度］から変更できます（0.25〜2倍）。「キャスト」タブの速度ボタン（0.5x〜2x）や、mpv ウィンドウの `[` `]` キーでも変えられ、どこで変えてもスマホ側に反映されます。
+選んだ速度は次の動画にも引き継がれます（1x に戻すまで）。
+
+※ yt-cast-receiver は速度変更に対応していないため、`server/lib/speed-bridge.js` でライブラリ内部をフックしています。yt-cast-receiver を更新したら動作を確認してください。
+
 ### yt-dlp について
 
 YouTube の仕様変更で再生できなくなったら、「キャスト」タブの **［最新版に更新］** を押してください。
@@ -91,6 +98,8 @@ launcher/motivnavi_cast.py   GTK + WebKitGTK のウィンドウ（本体の起�
 server/main.js           本体（127.0.0.1:47811 で UI と API を提供）
 server/lib/cast.js       キャスト受信（yt-cast-receiver：DIAL + テレビコード）
 server/lib/mpv-player.js mpv を JSON IPC で操作するプレイヤー
+server/lib/resolver.js   yt-dlp でストリーム URL を取得（URL が有効になる時刻まで待ってから mpv に渡す）
+server/lib/speed-bridge.js スマホからの再生速度変更（setPlaybackSpeed）の受け渡し
 server/lib/mirror.js     adb / scrcpy の制御
 server/public/           画面（HTML/CSS/JS）
 build.sh                 deb の作成（dist/motivnavi-cast.deb を出力）

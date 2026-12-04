@@ -35,10 +35,10 @@ export function needsJsRuntime(version) {
   return Number(m[1] + m[2] + m[3]) >= 20251112;
 }
 
-/** mpv の --ytdl-raw-options に渡す値 */
-export function ytdlRawOptions(version) {
-  if (!needsJsRuntime(version)) return '';
-  return 'js-runtimes=node,remote-components=ejs:github';
+/** yt-dlp に追加で渡す引数 */
+export function ytdlArgs(version) {
+  if (!needsJsRuntime(version)) return [];
+  return ['--js-runtimes', 'node', '--remote-components', 'ejs:github'];
 }
 
 /**
